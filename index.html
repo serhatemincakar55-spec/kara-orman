@@ -782,9 +782,9 @@ if(!over2&&o.hp<=0)stop('Wendigo öldü. Kazandın!')}else{wd.visible=fake.visib
 if(rk){rk.t+=dt;const q=rk.t/rk.dur;rock.position.set(rk.x+(rk.tx-rk.x)*q,rk.y+(h(rk.tx,rk.tz)+1-rk.y)*q+Math.sin(Math.min(1,q)*3.14)*3,rk.z+(rk.tz-rk.z)*q);rock.rotation.x+=dt*9;if(q>=1.1){rk=null;rock.visible=false}}
 if(hp<=0&&!over2){hp=0;stop('Wendigo seni yedi.')}
 NET.send({r:'a',x:+P.x.toFixed(2),z:+P.z.toFixed(2),a:+P.a.toFixed(2),mv,hp,dm:dealt,sh:shots,pop:pops,shotgun:shotgunOwned,trap:trapPosition});
-const bar=(v,c2)=>'<div class="b"><i style="width:'+Math.max(0,v)+'%;background:'+c2+'"></i></div>';
+const bar=(v,c2)=>'<div class="b"><i style="width:'+Math.max(0,Math.min(100,v))+'%;background:'+c2+'"></i></div>';
 drawTeammates();const hunters=NET.players('a').length+1;
-$('wh').innerHTML=(o?'Wendigo '+o.ph+'. aşama'+bar(o.hp/(o.ph==1?11:9),'#8a2be2'):NET.room?'Wendigo oyuncusu bekleniyor…<br>':'Bağlanılamadı<br>')+'Avcı takımı '+Math.min(4,hunters)+'/4<br>Canın'+bar(hp/9,'#c0392b')+'Fişek '+sh+'/6 · Tuzak '+(trapSpent?'kullanıldı':'hazır')+(rl2>0?' (dolduruluyor)':'');
+$('wh').innerHTML=(o?'Wendigo '+o.ph+'. aşama'+bar(o.hp/(NET.aiMode?(o.ph==1?22:18):(o.ph==1?11:9)),'#8a2be2'):NET.room?'Wendigo oyuncusu bekleniyor…<br>':'Bağlanılamadı<br>')+'Avcı takımı '+Math.min(4,hunters)+'/4<br>Canın'+bar(hp/9,'#c0392b')+'Fişek '+sh+'/6 · Tuzak '+(trapSpent?'kullanıldı':'hazır')+(rl2>0?' (dolduruluyor)':'');
 const by=h(P.x,P.z)+1.7+Math.sin(stp)*.05;c.position.set(P.x,by,P.z);c.rotation.set(P.p,P.a,0,'YXZ');
 gun.position.set(.22,-.24-(rl2>0?.15:0),-.3+kick2*.12);gun.rotation.set(kick2*.25-(rl2>0?.5:0),0,0);flash.visible=fl2>0;muzzle.intensity=fl2>0?3:0}
 function frame3(t){requestAnimationFrame(frame3);const dt=Math.min(.05,(t-last2)/1000||0);last2=t;tick(dt);world();
@@ -794,7 +794,8 @@ if(c.aspect!=innerWidth/innerHeight){c.aspect=innerWidth/innerHeight;c.updatePro
 window.DA={shoot,get st(){return{hp,dealt,sh}}};requestAnimationFrame(frame3)}
 // ----- play as the wendigo -----
 function hunt(net){
-let hp=1100,ph=1,nhp=900,over2=false,cdE=0,cdL=0,cdR=0,cdF=0,eat=0,jump=null,rk=null,last2=0,trapStun=0,trapTarget='',trapSeq=0,triggeredTraps=new Set(),invis=0,invCd=0,aiCd=0,aiInvCd=10;
+const aiWendigo=!!net&&NET.aiMode;
+let hp=aiWendigo?2200:1100,ph=1,nhp=900,over2=false,cdE=0,cdL=0,cdR=0,cdF=0,eat=0,jump=null,rk=null,last2=0,trapStun=0,trapTarget='',trapSeq=0,triggeredTraps=new Set(),invis=0,invCd=0,aiCd=0,aiInvCd=10;
 $('wb').innerHTML='<button id="he">YE</button><button id="hl">Atla</button><button id="hr">Kaya</button><button id="hf">Klon</button><button id="hv">Bakış</button><button id="hi">Görünmez</button>';
 let fpv=false,dealt=0,rkn=0,rkd=[0,0,0,0],met=false;
 const claws=new T.Group();c.add(claws);for(const e of[-1,1]){const a=new T.Group();a.position.set(e*.5,-.42,-.75);a.rotation.x=.35;part(tube,skin,0,0,0,a,.07,.6,.07).rotation.x=1.45;for(let f=-1;f<2;f++)part(spike,bone,f*.05,.02,-.46,a,.022,.3,.022).rotation.x=-1.5;claws.add(a)}
@@ -812,7 +813,7 @@ let ncd=2.5,nshell=6,nrl=0,wa=R(0,6.3),nstep=0,nfl=0,wt=0,seenAt=null;
 const stop=t=>{over2=true;if(document.pointerLockElement)document.exitPointerLock();$('ov').innerHTML='<h1>'+t+'</h1><button onclick="location.reload()">Yeniden oyna</button>';$('ov').style.display='block'};
 const ahead=(tx,tz,max,cos)=>{const dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz)||1;return d<max&&(-Math.sin(P.a)*dx-Math.cos(P.a)*dz)/d>cos};
 function harm(v,id){if(net){dealt+=v;if(id){targetPlayerId=id;targetDamage.set(id,(targetDamage.get(id)||0)+v)}smoke(P.x,h(P.x,P.z),P.z);return}nhp-=v;smoke(npc.position.x,npc.position.y-1,npc.position.z);if(ac)tone(500,150,.3,.4,'square');if(nhp<=0){nhp=0;npc.rotation.set(-1.5,npc.rotation.y,0);npc.position.y+=.2;eat=2.5}}
-function bite(){if(over2||cdE>0||jump||trapStun>0)return;cdE=2.2;const target=net?closestHunter():{id:null,g:npc},q=target&&target.g.position,d=q?Math.hypot(q.x-P.x,q.z-P.z):Infinity;eat=.7;if(ac)burst(500,.3,.8);if(d<3.6&&(!net?nhp>0:npc.visible||netHunters.length)){harm(150,target.id);hp=Math.min(ph==1?1100:900,hp+80);say('Isırdın!',1)}else say('Yaklaşman gerek',1)}
+function bite(){if(over2||cdE>0||jump||trapStun>0)return;cdE=2.2;const target=net?closestHunter():{id:null,g:npc},q=target&&target.g.position,d=q?Math.hypot(q.x-P.x,q.z-P.z):Infinity;eat=.7;if(ac)burst(500,.3,.8);if(d<3.6&&(!net?nhp>0:npc.visible||netHunters.length)){harm(150,target.id);hp=Math.min(aiWendigo?(ph==1?2200:1800):(ph==1?1100:900),hp+80);say('Isırdın!',1)}else say('Yaklaşman gerek',1)}
 function leap(){if(over2||cdL>0||jump||trapStun>0)return;cdL=6;const target=net?closestHunter():{id:null,g:npc},q=target&&target.g.position||npc.position;let tx=P.x-Math.sin(P.a)*11,tz=P.z-Math.cos(P.a)*11;if(ahead(q.x,q.z,20,.8)){tx=q.x;tz=q.z}
 if(Math.abs(tx)<CAB+2&&Math.abs(tz)<CAB+2){cdL=0;return say('Kulübeye atlayamazsın',1.2)}jump={t:0,x:P.x,z:P.z,tx,tz};if(ac)tone(200,900,.6,.35,'sawtooth')}
 function toss(){if(over2||cdR>0||rk||trapStun>0)return;cdR=5;const target=net?closestHunter():{id:null,g:npc},q=target&&target.g.position||npc.position;let tx=P.x-Math.sin(P.a)*22,tz=P.z-Math.cos(P.a)*22;if(ahead(q.x,q.z,34,.85)){tx=q.x;tz=q.z}
@@ -839,7 +840,7 @@ function closestHunter(){return netHunters.filter(p=>p.hp>0).sort((a,b)=>Math.hy
 function remote(dt){const ps=NET.players('a');for(const m of hunterModels.values())m.g.visible=false;netHunters=ps.map(p=>{let model=hunterModels.get(p.id);if(!model){const g=hunterModels.size?npc.clone(true):npc;model={g};hunterModels.set(p.id,model);if(g!==npc)W.add(g)}return Object.assign(p,model)});
 for(const p of netHunters){const g=p.g,k=Math.min(1,dt*12);g.visible=p.hp>0;g.position.x+=(p.x-g.position.x)*k;g.position.z+=(p.z-g.position.z)*k;g.position.y=h(g.position.x,g.position.z);g.rotation.y=p.a+Math.PI;updateTrapVisual(p.id,triggeredTraps.has(p.id)?null:p.trap);if(p.trap&&!triggeredTraps.has(p.id)&&Math.hypot(P.x-p.trap.x,P.z-p.trap.z)<1.5){triggeredTraps.add(p.id);trapTarget=p.id;trapSeq++;trapStun=2;hp=Math.max(0,hp-180);jump=null;rk=null;rock.visible=false;eat=0;updateTrapVisual(p.id,null);say('Avcının tuzağına yakalandın! -180',2);if(ac)tone(100,300,.7,.5,'square')}}
 if(NET.aiMode&&netHunters.length){aiCd-=dt;aiInvCd-=dt;if(aiInvCd<=0&&invis<=0){invis=3;aiInvCd=12;say('AI Wendigo görünmez oldu',1)}
-const target=closestHunter();if(target){const dx=target.g.position.x-P.x,dz=target.g.position.z-P.z,d=Math.hypot(dx,dz)||1;if(d>3.2&&!jump&&!trapStun){const sp=dt*(d>18?5.8:4.2),nx=P.x+dx/d*sp,nz=P.z+dz/d*sp;if(!blocked(nx,P.z))P.x=nx;if(!blocked(P.x,nz))P.z=nz}P.a=Math.atan2(-dx,-dz);if(d<3.8&&aiCd<=0){aiCd=2.2;harm(150,target.id);eat=.7;say('AI Wendigo saldırdı!',1)}}}
+const target=closestHunter();if(target){const dx=target.g.position.x-P.x,dz=target.g.position.z-P.z,d=Math.hypot(dx,dz)||1;if(d>3.2&&!jump&&!trapStun){const sp=dt*(d>18?7.2:5.4),nx=P.x+dx/d*sp,nz=P.z+dz/d*sp;if(!blocked(nx,P.z))P.x=nx;if(!blocked(P.x,nz))P.z=nz}P.a=Math.atan2(-dx,-dz);if(d<4.2&&aiCd<=0){aiCd=1.7;harm(230,target.id);eat=.7;say('AI Wendigo saldırdı!',1)}}}
 if(!netHunters.length)npc.visible=false;if(!met&&netHunters.length){met=true;say(netHunters.length+' avcı oyuna katıldı!',3)}
 let dealtNow=0;for(const p of netHunters)dealtNow+=NET.delta(p.id,p.dm);if(dealtNow){hp=Math.max(0,hp-dealtNow);if(ac)tone(500,150,.3,.4,'square')}
 const alive=netHunters.filter(p=>p.hp>0);nhp=alive.length?Math.max(...alive.map(p=>p.hp)):netHunters.length?0:900;
@@ -859,9 +860,9 @@ if(eat>0){limbs[1].rotation.x=-1.4+Math.sin(t2*18)*.4;limbs[3].rotation.x=-1.4-M
 jaw.rotation.x=eat>0?.5+Math.sin(t2*25)*.25:.12;
 if(net)remote(dt);else if(nhp>0)shootNpc(dt);if(nhp<=0&&eat<0&&!over2)stop('Avcıyı yedin. Orman senin.');
 const nearTarget=net?closestHunter():null;runFake(dt,nearTarget?nearTarget.g.position.x:npc.position.x,nearTarget?nearTarget.g.position.z:npc.position.z);
-if(hp<=0&&!over2){if(ph==1){ph=2;hp=900;say('2. AŞAMA! Artık sahte klon gönderebilirsin.',4);if(ac)tone(1500,60,2,.6,'sawtooth')}else{hp=0;stop('Avcı seni öldürdü.')}}
+if(hp<=0&&!over2){if(ph==1){ph=2;hp=aiWendigo?1800:900;say(aiWendigo?'AI WENDIGO 2. AŞAMA! Daha da saldırgan!':'2. AŞAMA! Artık sahte klon gönderebilirsin.',4);if(ac)tone(1500,60,2,.6,'sawtooth')}else{hp=0;stop('Avcı seni öldürdü.')}}
 const bar=(v,c2)=>'<div class="b"><i style="width:'+Math.max(0,v)+'%;background:'+c2+'"></i></div>',target=net?closestHunter():null,targetPos=target?target.g.position:npc.position;
-$('wh').innerHTML='👹 '+ph+'. aşama'+(trapStun>0?' · Tuzak sersemletti!':'')+(invis>0?' · Görünmez':'')+'<br>Senin canın'+bar(hp/(ph==1?11:9),ph==1?'#8a2be2':'#c0392b')+(net?'Avcılar: '+netHunters.filter(p=>p.hp>0).length+'/4':'Avcı')+bar(nhp/9,'#e08a2a')+'Hedef '+(Math.hypot(targetPos.x-P.x,targetPos.z-P.z)|0)+' m '+'↑↖←↙↓↘→↗'[((Math.round((Math.atan2(P.x-targetPos.x,P.z-targetPos.z)-P.a)/.785)%8)+8)%8];
+$('wh').innerHTML='👹 '+ph+'. aşama'+(trapStun>0?' · Tuzak sersemletti!':'')+(invis>0?' · Görünmez':'')+'<br>Senin canın'+bar(hp/(aiWendigo?(ph==1?22:18):(ph==1?11:9)),ph==1?'#8a2be2':'#c0392b')+(net?'Avcılar: '+netHunters.filter(p=>p.hp>0).length+'/4':'Avcı')+bar(nhp/9,'#e08a2a')+'Hedef '+(Math.hypot(targetPos.x-P.x,targetPos.z-P.z)|0)+' m '+'↑↖←↙↓↘→↗'[((Math.round((Math.atan2(P.x-targetPos.x,P.z-targetPos.z)-P.a)/.785)%8)+8)%8];
 const lab=(id,n,c2)=>$(id).textContent=c2>0?n+' '+Math.ceil(c2):n;lab('he','YE',cdE);lab('hl','Atla',cdL);lab('hr','Kaya',cdR);lab('hf',ph<2?'Klon 🔒':'Klon',cdF);lab('hi','Görünmez',invis>0?invis:invCd)}
 function frame2(t){requestAnimationFrame(frame2);const dt=Math.min(.05,(t-last2)/1000||0);last2=t;if(!over2){tick(dt);world();life(dt,t)}
 if(net)NET.send({r:'w',x:+P.x.toFixed(2),z:+P.z.toFixed(2),a:+P.a.toFixed(2),y:+Math.max(0,wd.position.y-h(P.x,P.z)).toFixed(2),mv:trapStun<=0&&Math.hypot((K.KeyW?1:0)-(K.KeyS?1:0)-jy,(K.KeyD?1:0)-(K.KeyA?1:0)+jx)>.1,hp,ph,dm:targetPlayerId?targetDamage.get(targetPlayerId)||0:0,target:targetPlayerId,ai:NET.aiMode,invis:invis>0,trapSeq,trapTarget,rkn,rx:+rkd[0].toFixed(1),rz:+rkd[1].toFixed(1),tx:+rkd[2].toFixed(1),tz:+rkd[3].toFixed(1),fk:fake.visible?[+fake.position.x.toFixed(2),+fake.position.z.toFixed(2)]:null});
