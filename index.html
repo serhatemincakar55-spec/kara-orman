@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,shrink-to-fit=no,viewport-fit=cover">
 <title>Kara Orman</title>
 <meta name="claude:search" content="Üç boyutlu, zorlu bir orman hayatta kalma oyunu. Malzeme toplanır, eşya ve ev yapılır, hayvan evcilleştirilir, mutantlar ve yamyamlarla savaşılır. The Forest tarzı.">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#0d1a14;color:#e8e2d0;font:14px Georgia,serif;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1a14;color:#e8e2d0;font:14px Georgia,serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 canvas{display:block}
 .p{position:fixed;background:#14241bdd;border:1px solid #4d6b52;border-radius:4px;padding:8px}
 #st{left:8px;top:calc(8px + env(safe-area-inset-top,0px));width:150px}
@@ -39,7 +39,7 @@ button{font:inherit;background:#2c4433;color:#e8e2d0;border:1px solid #6d8f70;bo
 <p>WASD yürü, Shift koş, Boşluk zıpla, fareyi sürükle: bak, tıkla (ya da J): vur.<br>E topla / su iç, Q ye, H sargı, M mavi meyve, F evcilleştir, C üretim, Z uyu, X alet değiştir, R koşma, V kamera, T doldur, G çevir.</p>
 <p>Telefonda: soldaki çubukla yürü (sonuna kadar itersen koşarsın), ekranı sürükleyerek bak, sağdaki düğmeleri kullan. Üretim menüsünü kapatmak için tekrar Üret'e bas.</p>
 </div>
-<script>onerror=m=>{const o=document.getElementById("ov");o.style.display="block";o.textContent="Oyun hata verdi: "+m};addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()})</script>
+<script>onerror=m=>{const o=document.getElementById("ov");o.style.display="block";o.textContent="Oyun hata verdi: "+m};addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});addEventListener("gesturechange",e=>e.preventDefault(),{passive:false});addEventListener("gestureend",e=>e.preventDefault(),{passive:false});addEventListener("touchstart",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()})</script>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
