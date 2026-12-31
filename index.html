@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Kara Orman</title>
 <meta name="claude:search" content="Üç boyutlu, zorlu bir orman hayatta kalma oyunu. Malzeme toplanır, eşya ve ev yapılır, hayvan evcilleştirilir, mutantlar ve yamyamlarla savaşılır. The Forest tarzı.">
 <style>
@@ -39,7 +39,7 @@ button{font:inherit;background:#2c4433;color:#e8e2d0;border:1px solid #6d8f70;bo
 <p>WASD yürü, Shift koş, Boşluk zıpla, fareyi sürükle: bak, tıkla (ya da J): vur.<br>E topla / su iç, Q ye, H sargı, M mavi meyve, F evcilleştir, C üretim, Z uyu, X alet değiştir, R koşma, V kamera, T doldur, G çevir.</p>
 <p>Telefonda: soldaki çubukla yürü (sonuna kadar itersen koşarsın), ekranı sürükleyerek bak, sağdaki düğmeleri kullan. Üretim menüsünü kapatmak için tekrar Üret'e bas.</p>
 </div>
-<script>onerror=m=>{const o=document.getElementById("ov");o.style.display="block";o.textContent="Oyun hata verdi: "+m}</script>
+<script>onerror=m=>{const o=document.getElementById("ov");o.style.display="block";o.textContent="Oyun hata verdi: "+m};addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()})</script>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -528,9 +528,9 @@ hud();requestAnimationFrame(loop);
 'Son gece. Ya o ölecek, ya sen.'];
 const css=document.createElement('style');css.textContent='body.kis #st,body.kis #inv,body.kis #bar,body.kis #tp,body.kis #rv,body.kis #cr,body.kis #pz,body.kis #msg{display:none!important}#wh,#wb,#wm{display:none;position:fixed}body.kis #wh{display:block;left:8px;top:calc(8px + env(safe-area-inset-top,0px));width:190px}body.kis #wm{display:block;left:0;right:0;top:30%;text-align:center;font-size:18px;text-shadow:0 0 6px #000;pointer-events:none}body.kis #wb{display:grid;grid-template-columns:repeat(2,70px);gap:6px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}#wb button{height:56px;padding:0;margin:0;touch-action:none}#wb button:first-child{grid-column:span 2;height:66px;background:#5a2323}';document.head.append(css);
 document.body.insertAdjacentHTML('beforeend','<div id="wh" class="p"></div><div id="wm"></div><div id="wb"><button id="wf">ATEŞ</button><button id="wr">Doldur</button><button id="wk">Koş</button><button id="wc">Pusula</button><button id="wo">Kapı</button></div>');
-const NET={room:null,last:0,id:null,role:null,code:'',rkn:0,damage:new Map(),
+const NET={room:null,last:0,id:null,role:null,code:'',rkn:0,trapSeq:0,damage:new Map(),
 send(o){if(!this.room)return;const n=performance.now();if(n-this.last<80)return;this.last=n;this.room.presence(Object.assign({g:'kw',r:this.role},o)).catch(()=>{})},
-players(role){if(!this.room)return[];const n=v=>Number.isFinite(+v)?Math.max(-1e6,Math.min(1e6,+v)):0;return this.room.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.g=='kw'&&p.presence.r==role).map(p=>{const q=p.presence;return{id:p.peer,x:n(q.x),z:n(q.z),a:n(q.a),y:Math.max(0,Math.min(6,n(q.y))),hp:n(q.hp),ph:q.ph==2?2:1,dm:n(q.dm),mv:!!q.mv,sh:n(q.sh),pop:n(q.pop),rkn:n(q.rkn),rx:n(q.rx),rz:n(q.rz),tx:n(q.tx),tz:n(q.tz),fk:Array.isArray(q.fk)?[n(q.fk[0]),n(q.fk[1])]:null,target:q.target||'',presence:q}})},
+players(role){if(!this.room)return[];const n=v=>Number.isFinite(+v)?Math.max(-1e6,Math.min(1e6,+v)):0;return this.room.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.g=='kw'&&p.presence.r==role).map(p=>{const q=p.presence;return{id:p.peer,x:n(q.x),z:n(q.z),a:n(q.a),y:Math.max(0,Math.min(6,n(q.y))),hp:n(q.hp),ph:q.ph==2?2:1,dm:n(q.dm),mv:!!q.mv,sh:n(q.sh),pop:n(q.pop),rkn:n(q.rkn),rx:n(q.rx),rz:n(q.rz),tx:n(q.tx),tz:n(q.tz),fk:Array.isArray(q.fk)?[n(q.fk[0]),n(q.fk[1])]:null,target:q.target||'',trap:q.trap&&Number.isFinite(+q.trap.x)&&Number.isFinite(+q.trap.z)?{x:n(q.trap.x),z:n(q.trap.z)}:null,trapSeq:n(q.trapSeq),trapTarget:q.trapTarget||'',presence:q}})},
 delta(id,value){const n=Number.isFinite(+value)?+value:0,old=this.damage.get(id);this.damage.set(id,n);return old===undefined?0:Math.max(0,n-old)}};
 const go=document.createElement('button');go.textContent='❄ Karlı Kabus: Wendigo avı';$('go').after(go);
 go.onclick=()=>{
@@ -539,6 +539,8 @@ const W=new T.Scene();W.background=new T.Color();W.fog=new T.Fog(0,4,40);
 const c=new T.PerspectiveCamera(74,innerWidth/innerHeight,.1,120);W.add(c);
 const amb=new T.HemisphereLight(0xbfd4ff,0x334055,.5),lamp=new T.SpotLight(0xfff1d0,1.6,34,.55,.6);lamp.position.set(.2,0,0);lamp.target.position.set(0,0,-10);c.add(lamp,lamp.target);W.add(amb);
 const h=(x,z)=>{const k=Math.min(1,Math.max(0,(Math.hypot(x,z)-9)/20));return(Math.sin(x*.045)*Math.cos(z*.05)*2.2+Math.sin((x+z)*.11)*.4)*k};
+const trapMeshes=new Map(),trapMetal=new T.MeshStandardMaterial({color:0x77818a,metalness:.65,roughness:.35}),trapBase=new T.BoxGeometry(.85,.08,.85),trapJaw=new T.BoxGeometry(.09,.24,.72),trapPlate=new T.BoxGeometry(.24,.06,.24),trapTooth=new T.ConeGeometry(.045,.17,5);
+function updateTrapVisual(id,pos){let g=trapMeshes.get(id);if(!pos){if(g)g.visible=false;return}if(!g){g=new T.Group();const base=new T.Mesh(trapBase,trapMetal);base.position.y=.08;g.add(base);for(const s of[-1,1]){const jaw=new T.Mesh(trapJaw,trapMetal);jaw.position.set(s*.23,.21,0);jaw.rotation.y=s*.12;g.add(jaw)}const plate=new T.Mesh(trapPlate,trapMetal);plate.position.y=.23;g.add(plate);for(const s of[-1,1])for(const z of[-1,1]){const tooth=new T.Mesh(trapTooth,trapMetal);tooth.position.set(s*.33,.19,z*.31);g.add(tooth)}W.add(g);trapMeshes.set(id,g)}g.visible=true;g.position.set(pos.x,h(pos.x,pos.z),pos.z)}
 const canvas=(n,f,rep)=>{const e=document.createElement('canvas');e.width=e.height=n;f(e.getContext('2d'));const t=new T.CanvasTexture(e);t.wrapS=t.wrapT=T.RepeatWrapping;if(rep)t.repeat.set(rep,rep);return t};
 // snow ground follows the player so the forest feels endless
 const snowT=canvas(256,g=>{g.fillStyle='#dfe6ee';g.fillRect(0,0,256,256);for(let i=0;i<5000;i++){g.fillStyle=['#fff','#cdd7e4','#eef3f8','#c2cddd'][i%4];g.fillRect(R(0,256),R(0,256),R(1,4),R(1,3))}},30);
@@ -741,18 +743,20 @@ function popFake(){const p=fake.position;smoke(p.x,p.y,p.z);fake.visible=false;i
 function runFake(dt,tx,tz){if(!fake.visible)return;fakeLife-=dt;const p=fake.position,dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz)||1;p.x+=dx/d*7*dt;p.z+=dz/d*7*dt;p.y=h(p.x,p.z);fake.rotation.set(0,Math.atan2(dx,dz),0);if(d<2.4||fakeLife<0)popFake()}
 // ----- online duel: state travels as room presence, each side owns its own health -----
 function hunter(){
-let hp=900,dealt=0,pops=0,shots=0,sh=6,rl2=0,cd2=0,over2=false,last2=0,fast2=false,stp=0,wa=0,rk=null,met=false,kick2=0,fl2=0;
-$('wb').innerHTML='<button id="df">ATEŞ</button><button id="dr">Doldur</button><button id="dk">Koş</button>';
+let hp=900,dealt=0,pops=0,shots=0,sh=6,rl2=0,cd2=0,over2=false,last2=0,fast2=false,stp=0,wa=0,rk=null,met=false,kick2=0,fl2=0,trapPosition=null,trapSpent=false;
+$('wb').innerHTML='<button id="df">ATEŞ</button><button id="dr">Doldur</button><button id="dk">Koş</button><button id="dt">Tuzak</button>';
 for(const o of[axe,comp,man,shade,mark])o.visible=false;gun.visible=true;P.x=0;P.z=9;P.a=Math.PI;P.p=0;say('Sen avcısın. Wendigo’yu öldür!',4);
 const stop=t=>{over2=true;if(document.pointerLockElement)document.exitPointerLock();$('ov').innerHTML='<h1>'+t+'</h1><button onclick="location.reload()">Yeniden oyna</button>';$('ov').style.display='block'};
 const teammates=new Map();
-function drawTeammates(){const ps=NET.players('a').filter(p=>p.id!=NET.id);for(const q of teammates.values())q.g.visible=false;for(const p of ps){let q=teammates.get(p.id);if(!q){const g=new T.Group(),cloth=new T.MeshStandardMaterial({color:0x9b472f}),pants=new T.MeshStandardMaterial({color:0x33455f}),skinM=new T.MeshStandardMaterial({color:0x9a6b4a});const torso=new T.Mesh(new T.BoxGeometry(.48,.72,.28),cloth);torso.position.y=1.28;const head=new T.Mesh(new T.SphereGeometry(.16,8,6),skinM);head.position.y=1.78;const legs=new T.Mesh(new T.BoxGeometry(.4,.55,.24),pants);legs.position.y=.64;const rifle=new T.Mesh(new T.BoxGeometry(.08,.08,.78),new T.MeshStandardMaterial({color:0x48433a}));rifle.position.set(.35,1.35,.18);g.add(torso,head,legs,rifle);W.add(g);q={g};teammates.set(p.id,q)}q.g.visible=p.hp>0;q.g.position.set(p.x,h(p.x,p.z),p.z);q.g.rotation.y=p.a+Math.PI}}
+function drawTeammates(){const ps=NET.players('a');for(const q of teammates.values())q.g.visible=false;for(const p of ps){updateTrapVisual(p.id,p.trap);if(p.id==NET.id)continue;let q=teammates.get(p.id);if(!q){const g=new T.Group(),cloth=new T.MeshStandardMaterial({color:0x9b472f}),pants=new T.MeshStandardMaterial({color:0x33455f}),skinM=new T.MeshStandardMaterial({color:0x9a6b4a});const torso=new T.Mesh(new T.BoxGeometry(.48,.72,.28),cloth);torso.position.y=1.28;const head=new T.Mesh(new T.SphereGeometry(.16,8,6),skinM);head.position.y=1.78;const legs=new T.Mesh(new T.BoxGeometry(.4,.55,.24),pants);legs.position.y=.64;const rifle=new T.Mesh(new T.BoxGeometry(.08,.08,.78),new T.MeshStandardMaterial({color:0x48433a}));rifle.position.set(.35,1.35,.18);g.add(torso,head,legs,rifle);W.add(g);q={g};teammates.set(p.id,q)}q.g.visible=p.hp>0;q.g.position.set(p.x,h(p.x,p.z),p.z);q.g.rotation.y=p.a+Math.PI}}
 const load=()=>{if(!over2&&rl2<=0&&sh<6){rl2=2.2;sfx(300,.1)}};
 const aimed=p=>{const a=p.x-P.x,b=p.z-P.z,l=Math.hypot(a,b)||1;return l<34&&(-Math.sin(P.a)*a-Math.cos(P.a)*b)/l>Math.cos(.09+.8/Math.max(3,l))&&!cover(P.x,P.z,p.x,p.z)?l:0};
 function shoot(){if(over2||cd2>0||rl2>0)return;if(!sh){load();return}sh--;cd2=.95;shots++;kick2=1;fl2=.07;P.p+=.05;if(ac){burst(900,.6,1);tone(90,30,.4,.8,'square')}
 if(fake.visible&&aimed(fake.position)){pops++;popFake();say('Sahteydi!',1.5);return}const d=wd.visible&&aimed(wd.position);if(d){const v=Math.round(150*Math.max(.15,1-d/36));dealt+=v;say('İsabet! -'+v,1)}}
+function placeTrap(){if(over2)return;if(trapSpent)return say('Tuzak hakkını kullandın');const x=P.x-Math.sin(P.a)*2,z=P.z-Math.cos(P.a)*2;trapPosition={x,z};trapSpent=true;updateTrapVisual(NET.id,trapPosition);$('dt').textContent='Kuruldu';say('Tuzak kuruldu. Wendigo üzerine gelirse yakalanır.',2)}
+press('dt',placeTrap);
 press('df',shoot);press('dr',load);press('dk',()=>{fast2=!fast2;$('dk').textContent=fast2?'Koşuyor':'Koş'});
-addEventListener('keydown',e=>{if(e.repeat)return;if(e.code=='KeyJ'||e.code=='Enter')shoot();if(e.code=='KeyR')load()});
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.code=='KeyJ'||e.code=='Enter')shoot();if(e.code=='KeyR')load();if(e.code=='KeyT')placeTrap()});
 rn.domElement.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse'&&document.pointerLockElement&&e.button==0)shoot()});
 function tick(dt){cd2-=dt;fl2-=dt;kick2=Math.max(0,kick2-dt*4);msgT-=dt;if(msgT<0)$('wm').textContent='';$('red').style.opacity*=.93;if(rl2>0){rl2-=dt;if(rl2<=0)sh=6}
 let f=(K.KeyW?1:0)-(K.KeyS?1:0)-jy,s=(K.KeyD?1:0)-(K.KeyA?1:0)+jx;const mv=Math.hypot(f,s)>.1,sp=(fast2||K.ShiftLeft||Math.hypot(jx,jy)>.95?7.5:4.5)*dt/Math.max(1,Math.hypot(f,s));
@@ -763,15 +767,16 @@ const k=Math.min(1,dt*12);wd.visible=true;wd.position.x+=(o.x-wd.position.x)*k;w
 if(o.mv)wa+=dt*10;limbs.forEach((l,i)=>l.rotation.x=o.mv?Math.sin(wa+(i===1||i===2?3.14:0))*.6:0);
 const incoming=o.target==NET.id?NET.delta(o.id,o.dm):0;
 if(incoming&&!over2){hp-=incoming;$('red').style.opacity=.6;say('Wendigo sana vurdu! -'+incoming,1.2);if(ac)tone(200,40,.5,.6,'square')}
+if(o.trapSeq>NET.trapSeq){NET.trapSeq=o.trapSeq;if(o.trapTarget==NET.id){trapPosition=null;trapSpent=true;updateTrapVisual(NET.id,null);$('dt').textContent='Kullanıldı';say('Tuzak Wendigo’yu yakaladı!',2)}}
 if(o.rkn>NET.rkn){NET.rkn=o.rkn;rk={t:0,x:o.rx,z:o.rz,y:h(o.rx,o.rz)+5,tx:o.tx,tz:o.tz,dur:Math.max(.6,Math.hypot(o.tx-o.rx,o.tz-o.rz)/22)};rock.visible=true}
 if(o.fk){fake.visible=true;fake.scale.set(1.4,1.4,1.4);fake.position.set(o.fk[0],h(o.fk[0],o.fk[1]),o.fk[1]);fake.rotation.set(0,Math.atan2(P.x-o.fk[0],P.z-o.fk[1]),0)}else fake.visible=false;
 if(!over2&&o.hp<=0)stop('Wendigo öldü. Kazandın!')}else{wd.visible=fake.visible=false}
 if(rk){rk.t+=dt;const q=rk.t/rk.dur;rock.position.set(rk.x+(rk.tx-rk.x)*q,rk.y+(h(rk.tx,rk.tz)+1-rk.y)*q+Math.sin(Math.min(1,q)*3.14)*3,rk.z+(rk.tz-rk.z)*q);rock.rotation.x+=dt*9;if(q>=1.1){rk=null;rock.visible=false}}
 if(hp<=0&&!over2){hp=0;stop('Wendigo seni yedi.')}
-NET.send({r:'a',x:+P.x.toFixed(2),z:+P.z.toFixed(2),a:+P.a.toFixed(2),mv,hp,dm:dealt,sh:shots,pop:pops});
+NET.send({r:'a',x:+P.x.toFixed(2),z:+P.z.toFixed(2),a:+P.a.toFixed(2),mv,hp,dm:dealt,sh:shots,pop:pops,trap:trapPosition});
 const bar=(v,c2)=>'<div class="b"><i style="width:'+Math.max(0,v)+'%;background:'+c2+'"></i></div>';
 drawTeammates();const hunters=NET.players('a').length+1;
-$('wh').innerHTML=(o?'Wendigo '+o.ph+'. aşama'+bar(o.hp/(o.ph==1?11:9),'#8a2be2'):NET.room?'Wendigo oyuncusu bekleniyor…<br>':'Bağlanılamadı<br>')+'Avcı takımı '+Math.min(4,hunters)+'/4<br>Canın'+bar(hp/9,'#c0392b')+'Fişek '+sh+'/6'+(rl2>0?' (dolduruluyor)':'');
+$('wh').innerHTML=(o?'Wendigo '+o.ph+'. aşama'+bar(o.hp/(o.ph==1?11:9),'#8a2be2'):NET.room?'Wendigo oyuncusu bekleniyor…<br>':'Bağlanılamadı<br>')+'Avcı takımı '+Math.min(4,hunters)+'/4<br>Canın'+bar(hp/9,'#c0392b')+'Fişek '+sh+'/6 · Tuzak '+(trapSpent?'kullanıldı':'hazır')+(rl2>0?' (dolduruluyor)':'');
 const by=h(P.x,P.z)+1.7+Math.sin(stp)*.05;c.position.set(P.x,by,P.z);c.rotation.set(P.p,P.a,0,'YXZ');
 gun.position.set(.22,-.24-(rl2>0?.15:0),-.3+kick2*.12);gun.rotation.set(kick2*.25-(rl2>0?.5:0),0,0);flash.visible=fl2>0;muzzle.intensity=fl2>0?3:0}
 function frame3(t){requestAnimationFrame(frame3);const dt=Math.min(.05,(t-last2)/1000||0);last2=t;tick(dt);world();
@@ -781,7 +786,7 @@ if(c.aspect!=innerWidth/innerHeight){c.aspect=innerWidth/innerHeight;c.updatePro
 window.DA={shoot,get st(){return{hp,dealt,sh}}};requestAnimationFrame(frame3)}
 // ----- play as the wendigo -----
 function hunt(net){
-let hp=1100,ph=1,nhp=900,over2=false,cdE=0,cdL=0,cdR=0,cdF=0,eat=0,jump=null,rk=null,last2=0;
+let hp=1100,ph=1,nhp=900,over2=false,cdE=0,cdL=0,cdR=0,cdF=0,eat=0,jump=null,rk=null,last2=0,trapStun=0,trapTarget='',trapSeq=0,triggeredTraps=new Set();
 $('wb').innerHTML='<button id="he">YE</button><button id="hl">Atla</button><button id="hr">Kaya</button><button id="hf">Klon</button><button id="hv">Bakış</button>';
 let fpv=false,dealt=0,rkn=0,rkd=[0,0,0,0],met=false;
 const claws=new T.Group();c.add(claws);for(const e of[-1,1]){const a=new T.Group();a.position.set(e*.5,-.42,-.75);a.rotation.x=.35;part(tube,skin,0,0,0,a,.07,.6,.07).rotation.x=1.45;for(let f=-1;f<2;f++)part(spike,bone,f*.05,.02,-.46,a,.022,.3,.022).rotation.x=-1.5;claws.add(a)}
@@ -799,12 +804,12 @@ let ncd=2.5,nshell=6,nrl=0,wa=R(0,6.3),nstep=0,nfl=0,wt=0,seenAt=null;
 const stop=t=>{over2=true;if(document.pointerLockElement)document.exitPointerLock();$('ov').innerHTML='<h1>'+t+'</h1><button onclick="location.reload()">Yeniden oyna</button>';$('ov').style.display='block'};
 const ahead=(tx,tz,max,cos)=>{const dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz)||1;return d<max&&(-Math.sin(P.a)*dx-Math.cos(P.a)*dz)/d>cos};
 function harm(v,id){if(net){dealt+=v;if(id){targetPlayerId=id;targetDamage.set(id,(targetDamage.get(id)||0)+v)}smoke(P.x,h(P.x,P.z),P.z);return}nhp-=v;smoke(npc.position.x,npc.position.y-1,npc.position.z);if(ac)tone(500,150,.3,.4,'square');if(nhp<=0){nhp=0;npc.rotation.set(-1.5,npc.rotation.y,0);npc.position.y+=.2;eat=2.5}}
-function bite(){if(over2||cdE>0||jump)return;cdE=2.2;const target=net?closestHunter():{id:null,g:npc},q=target&&target.g.position,d=q?Math.hypot(q.x-P.x,q.z-P.z):Infinity;eat=.7;if(ac)burst(500,.3,.8);if(d<3.6&&(!net?nhp>0:npc.visible||netHunters.length)){harm(150,target.id);hp=Math.min(ph==1?1100:900,hp+80);say('Isırdın!',1)}else say('Yaklaşman gerek',1)}
-function leap(){if(over2||cdL>0||jump)return;cdL=6;const target=net?closestHunter():{id:null,g:npc},q=target&&target.g.position||npc.position;let tx=P.x-Math.sin(P.a)*11,tz=P.z-Math.cos(P.a)*11;if(ahead(q.x,q.z,20,.8)){tx=q.x;tz=q.z}
+function bite(){if(over2||cdE>0||jump||trapStun>0)return;cdE=2.2;const target=net?closestHunter():{id:null,g:npc},q=target&&target.g.position,d=q?Math.hypot(q.x-P.x,q.z-P.z):Infinity;eat=.7;if(ac)burst(500,.3,.8);if(d<3.6&&(!net?nhp>0:npc.visible||netHunters.length)){harm(150,target.id);hp=Math.min(ph==1?1100:900,hp+80);say('Isırdın!',1)}else say('Yaklaşman gerek',1)}
+function leap(){if(over2||cdL>0||jump||trapStun>0)return;cdL=6;const target=net?closestHunter():{id:null,g:npc},q=target&&target.g.position||npc.position;let tx=P.x-Math.sin(P.a)*11,tz=P.z-Math.cos(P.a)*11;if(ahead(q.x,q.z,20,.8)){tx=q.x;tz=q.z}
 if(Math.abs(tx)<CAB+2&&Math.abs(tz)<CAB+2){cdL=0;return say('Kulübeye atlayamazsın',1.2)}jump={t:0,x:P.x,z:P.z,tx,tz};if(ac)tone(200,900,.6,.35,'sawtooth')}
-function toss(){if(over2||cdR>0||rk)return;cdR=5;const target=net?closestHunter():{id:null,g:npc},q=target&&target.g.position||npc.position;let tx=P.x-Math.sin(P.a)*22,tz=P.z-Math.cos(P.a)*22;if(ahead(q.x,q.z,34,.85)){tx=q.x;tz=q.z}
+function toss(){if(over2||cdR>0||rk||trapStun>0)return;cdR=5;const target=net?closestHunter():{id:null,g:npc},q=target&&target.g.position||npc.position;let tx=P.x-Math.sin(P.a)*22,tz=P.z-Math.cos(P.a)*22;if(ahead(q.x,q.z,34,.85)){tx=q.x;tz=q.z}
 rk={t:0,x:P.x,z:P.z,y:h(P.x,P.z)+5,tx,tz,dur:Math.max(.6,Math.hypot(tx-P.x,tz-P.z)/22)};rock.visible=true;rkn++;rkd=[P.x,P.z,tx,tz];if(ac)burst(700,.35,.5)}
-function clone2(){if(over2||ph<2)return say('Klon yalnızca 2. aşamada',1.2);if(cdF>0||fake.visible)return;cdF=12;sendFake(P)}
+function clone2(){if(over2)return;if(trapStun>0)return say('Sersemledin!',1);if(ph<2)return say('Klon yalnızca 2. aşamada',1.2);if(cdF>0||fake.visible)return;cdF=12;sendFake(P)}
 press('he',bite);press('hl',leap);press('hr',toss);press('hf',clone2);
 addEventListener('keydown',e=>{if(e.repeat)return;({KeyE:bite,KeyJ:bite,Space:leap,KeyR:toss,KeyF:clone2}[e.code]||(()=>{}))()});
 rn.domElement.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse'&&document.pointerLockElement&&e.button==0)bite()});
@@ -823,14 +828,14 @@ n.y=h(n.x,n.z)}
 let netHunters=[],targetPlayerId='',targetDamage=new Map(),hunterModels=new Map();
 function closestHunter(){return netHunters.filter(p=>p.hp>0).sort((a,b)=>Math.hypot(a.g.position.x-P.x,a.g.position.z-P.z)-Math.hypot(b.g.position.x-P.x,b.g.position.z-P.z))[0]||null}
 function remote(dt){const ps=NET.players('a');for(const m of hunterModels.values())m.g.visible=false;netHunters=ps.map(p=>{let model=hunterModels.get(p.id);if(!model){const g=hunterModels.size?npc.clone(true):npc;model={g};hunterModels.set(p.id,model);if(g!==npc)W.add(g)}return Object.assign(p,model)});
-for(const p of netHunters){const g=p.g,k=Math.min(1,dt*12);g.visible=p.hp>0;g.position.x+=(p.x-g.position.x)*k;g.position.z+=(p.z-g.position.z)*k;g.position.y=h(g.position.x,g.position.z);g.rotation.y=p.a+Math.PI}
+for(const p of netHunters){const g=p.g,k=Math.min(1,dt*12);g.visible=p.hp>0;g.position.x+=(p.x-g.position.x)*k;g.position.z+=(p.z-g.position.z)*k;g.position.y=h(g.position.x,g.position.z);g.rotation.y=p.a+Math.PI;updateTrapVisual(p.id,triggeredTraps.has(p.id)?null:p.trap);if(p.trap&&!triggeredTraps.has(p.id)&&Math.hypot(P.x-p.trap.x,P.z-p.trap.z)<1.5){triggeredTraps.add(p.id);trapTarget=p.id;trapSeq++;trapStun=2;hp=Math.max(0,hp-180);jump=null;rk=null;rock.visible=false;eat=0;updateTrapVisual(p.id,null);say('Avcının tuzağına yakalandın! -180',2);if(ac)tone(100,300,.7,.5,'square')}}
 if(!netHunters.length)npc.visible=false;if(!met&&netHunters.length){met=true;say(netHunters.length+' avcı oyuna katıldı!',3)}
 let dealtNow=0;for(const p of netHunters)dealtNow+=NET.delta(p.id,p.dm);if(dealtNow){hp=Math.max(0,hp-dealtNow);if(ac)tone(500,150,.3,.4,'square')}
 const alive=netHunters.filter(p=>p.hp>0);nhp=alive.length?Math.max(...alive.map(p=>p.hp)):netHunters.length?0:900;
 nfl-=dt;nf.visible=nfl>0;
 if(!alive.length&&netHunters.length&&!over2&&eat<0)stop('Bütün avcılar düştü. Orman senin.')}
-function tick(dt){cdE-=dt;cdL-=dt;cdR-=dt;cdF-=dt;eat-=dt;msgT-=dt;if(msgT<0)$('wm').textContent='';$('red').style.opacity*=.93;
-let f=(K.KeyW?1:0)-(K.KeyS?1:0)-jy,s=(K.KeyD?1:0)-(K.KeyA?1:0)+jx;const run3=K.ShiftLeft||Math.hypot(jx,jy)>.95,sp=(run3?8.5:5.5)*dt/Math.max(1,Math.hypot(f,s));
+function tick(dt){cdE-=dt;cdL-=dt;cdR-=dt;cdF-=dt;eat-=dt;trapStun=Math.max(0,trapStun-dt);msgT-=dt;if(msgT<0)$('wm').textContent='';$('red').style.opacity*=.93;
+let f=(K.KeyW?1:0)-(K.KeyS?1:0)-jy,s=(K.KeyD?1:0)-(K.KeyA?1:0)+jx;const run3=K.ShiftLeft||Math.hypot(jx,jy)>.95,sp=(run3?8.5:5.5)*dt/Math.max(1,Math.hypot(f,s));if(trapStun>0){f=0;s=0}
 if(!jump){const nx=P.x+(-Math.sin(P.a)*f+Math.cos(P.a)*s)*sp,nz=P.z+(-Math.cos(P.a)*f-Math.sin(P.a)*s)*sp,no=(x,z)=>Math.abs(x)<CAB+1.6&&Math.abs(z)<CAB+1.6||blocked(x,z);if(!no(nx,P.z))P.x=nx;if(!no(P.x,nz))P.z=nz}
 let y=h(P.x,P.z);
 if(jump){jump.t+=dt;const q=Math.min(1,jump.t/.8);P.x=jump.x+(jump.tx-jump.x)*q;P.z=jump.z+(jump.tz-jump.z)*q;y=h(P.x,P.z)+Math.sin(q*3.14)*5;if(q>=1){jump=null;const target=net?closestHunter():{id:null,g:npc},p=target&&target.g.position;if(p&&(!net?nhp>0:target.hp>0)&&Math.hypot(p.x-P.x,p.z-P.z)<3.2){harm(110,target.id);say('Üstüne atladın!',1.2)}if(ac)burst(150,.6,1)}}
@@ -845,10 +850,10 @@ if(net)remote(dt);else if(nhp>0)shootNpc(dt);if(nhp<=0&&eat<0&&!over2)stop('Avc�
 const nearTarget=net?closestHunter():null;runFake(dt,nearTarget?nearTarget.g.position.x:npc.position.x,nearTarget?nearTarget.g.position.z:npc.position.z);
 if(hp<=0&&!over2){if(ph==1){ph=2;hp=900;say('2. AŞAMA! Artık sahte klon gönderebilirsin.',4);if(ac)tone(1500,60,2,.6,'sawtooth')}else{hp=0;stop('Avcı seni öldürdü.')}}
 const bar=(v,c2)=>'<div class="b"><i style="width:'+Math.max(0,v)+'%;background:'+c2+'"></i></div>',target=net?closestHunter():null,targetPos=target?target.g.position:npc.position;
-$('wh').innerHTML='👹 '+ph+'. aşama<br>Senin canın'+bar(hp/(ph==1?11:9),ph==1?'#8a2be2':'#c0392b')+(net?'Avcılar: '+netHunters.filter(p=>p.hp>0).length+'/4':'Avcı')+bar(nhp/9,'#e08a2a')+'Hedef '+(Math.hypot(targetPos.x-P.x,targetPos.z-P.z)|0)+' m '+'↑↖←↙↓↘→↗'[((Math.round((Math.atan2(P.x-targetPos.x,P.z-targetPos.z)-P.a)/.785)%8)+8)%8];
+$('wh').innerHTML='👹 '+ph+'. aşama'+(trapStun>0?' · Tuzak sersemletti!':'')+'<br>Senin canın'+bar(hp/(ph==1?11:9),ph==1?'#8a2be2':'#c0392b')+(net?'Avcılar: '+netHunters.filter(p=>p.hp>0).length+'/4':'Avcı')+bar(nhp/9,'#e08a2a')+'Hedef '+(Math.hypot(targetPos.x-P.x,targetPos.z-P.z)|0)+' m '+'↑↖←↙↓↘→↗'[((Math.round((Math.atan2(P.x-targetPos.x,P.z-targetPos.z)-P.a)/.785)%8)+8)%8];
 const lab=(id,n,c2)=>$(id).textContent=c2>0?n+' '+Math.ceil(c2):n;lab('he','YE',cdE);lab('hl','Atla',cdL);lab('hr','Kaya',cdR);lab('hf',ph<2?'Klon 🔒':'Klon',cdF)}
 function frame2(t){requestAnimationFrame(frame2);const dt=Math.min(.05,(t-last2)/1000||0);last2=t;if(!over2){tick(dt);world();life(dt,t)}
-if(net)NET.send({r:'w',x:+P.x.toFixed(2),z:+P.z.toFixed(2),a:+P.a.toFixed(2),y:+Math.max(0,wd.position.y-h(P.x,P.z)).toFixed(2),mv:Math.hypot((K.KeyW?1:0)-(K.KeyS?1:0)-jy,(K.KeyD?1:0)-(K.KeyA?1:0)+jx)>.1,hp,ph,dm:targetPlayerId?targetDamage.get(targetPlayerId)||0:0,target:targetPlayerId,rkn,rx:+rkd[0].toFixed(1),rz:+rkd[1].toFixed(1),tx:+rkd[2].toFixed(1),tz:+rkd[3].toFixed(1),fk:fake.visible?[+fake.position.x.toFixed(2),+fake.position.z.toFixed(2)]:null});
+if(net)NET.send({r:'w',x:+P.x.toFixed(2),z:+P.z.toFixed(2),a:+P.a.toFixed(2),y:+Math.max(0,wd.position.y-h(P.x,P.z)).toFixed(2),mv:trapStun<=0&&Math.hypot((K.KeyW?1:0)-(K.KeyS?1:0)-jy,(K.KeyD?1:0)-(K.KeyA?1:0)+jx)>.1,hp,ph,dm:targetPlayerId?targetDamage.get(targetPlayerId)||0:0,target:targetPlayerId,trapSeq,trapTarget,rkn,rx:+rkd[0].toFixed(1),rz:+rkd[1].toFixed(1),tx:+rkd[2].toFixed(1),tz:+rkd[3].toFixed(1),fk:fake.visible?[+fake.position.x.toFixed(2),+fake.position.z.toFixed(2)]:null});
 amb.intensity=.85;lamp.intensity=0;W.background.setHex(0x2b3650);W.fog.color.copy(W.background);W.fog.near=10;W.fog.far=55;fire.intensity=1.2+Math.random()*.5;
 for(let i=0;i<2400;i+=3){fp[i]+=.012;fp[i+1]-=dt*1.6;if(fp[i+1]<0){fp[i+1]=11;fp[i]=R(-18,18)}}fg.attributes.position.needsUpdate=true;flakes.position.set(P.x,h(P.x,P.z),P.z);
 const bx=Math.sin(P.a),bz=Math.cos(P.a),cx=P.x+bx*8,cz=P.z+bz*8;c.position.set(cx,Math.max(h(cx,cz)+1,h(P.x,P.z)+6-Math.sin(P.p)*2.5),cz);c.rotation.set(Math.max(-.7,Math.min(.3,P.p-.15)),P.a,0,'YXZ');
@@ -909,7 +914,7 @@ peer.on('open',()=>{if(host){done=true;NET.id=localId;status('Oda hazır · '+(r
 peer.on('connection',c=>wireHost(c));
 peer.on('error',e=>{const m=errorText(e);status(m);if(!done)failOnce(m)});
 setTimeout(()=>{if(!done)failOnce('Zaman aşımı: bu ağdan bağlanılamadı')},20000)})}
-async function connect(code,host,role){NET.code=code;NET.role=role;NET.damage.clear();NET.rkn=0;status('Bağlanıyor…');
+async function connect(code,host,role){NET.code=code;NET.role=role;NET.damage.clear();NET.rkn=0;NET.trapSeq=0;status('Bağlanıyor…');
 if(inClaude){const r=await claude.use('room');if(!r)throw'Bu linkte hesapsız oynanamaz. İndirilen dosyayı kullan.';const n=await r.join('oda-'+code.toLowerCase());NET.id='p-'+Math.random().toString(36).slice(2);status(host?'Oda hazır · kodu arkadaşlarına gönder':'Odaya katıldın');return n}
 return p2p(code,host,role)}
 go3.onclick=()=>{$('ov').innerHTML='<h1>Çevrim içi av</h1><p>Takım başına en fazla <b>4 avcı</b> ve <b>1 Wendigo</b>. Odadaki rolünü seç.</p><p><b>Oda kur:</b></p><button id="pa">Avcı odası kur</button> <button id="pw">Wendigo odası kur</button><p><b>Kodla katıl:</b></p><input id="kod" placeholder="Oda kodu" maxlength="6" autocapitalize="characters" style="font:inherit;padding:8px;width:130px;text-align:center;text-transform:uppercase;user-select:text;-webkit-user-select:text;touch-action:manipulation"><p><button id="ja">Avcı olarak katıl</button> <button id="jw">Wendigo olarak katıl</button></p><p id="st3"></p>';
